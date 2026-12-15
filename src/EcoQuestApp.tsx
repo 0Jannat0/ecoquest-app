@@ -18,6 +18,7 @@ import { Profile } from "./screens/Profile";
 import { QuestsShop } from "./screens/QuestsShop";
 import { Registration } from "./screens/Registration";
 import type { Coupon, Quest, QuestTab, Reward, Screen } from "./types";
+import { getLevelInfo } from "./levels";
 
 export function EcoQuestApp() {
   const { language, t } = useI18n();
@@ -137,13 +138,16 @@ export function EcoQuestApp() {
   // Купоны с названиями на текущем языке
   const profileCoupons = coupons.map((coupon) => ({ ...coupon, ...rewards.find((reward) => reward.id === coupon.id) }));
   const openCoupon = profileCoupons.find((coupon) => coupon.code === couponCode);
+  // Уровень считаем по всем заработанным баллам (сумма наград за выполненные задания)
+  const earned = quests.filter((quest) => completed.includes(quest.id)).reduce((sum, quest) => sum + quest.reward, 0);
+  const level = getLevelInfo(earned, language);
 
   // Внутри приложения: один из трёх экранов + нижнее меню
   return (
     <div className="app-shell app-active">
-      {screen === "home" && <Dashboard name={name} points={points} completed={completed} dailyQuest={quests[0]} onQuests={goToQuests} onProfile={() => setScreen("profile")} />}
+      {screen === "home" && <Dashboard name={name} points={points} level={level} completed={completed} dailyQuest={quests[0]} onQuests={goToQuests} onProfile={() => setScreen("profile")} />}
       {screen === "quests" && <QuestsShop tab={tab} setTab={setTab} completed={completed} points={points} quests={quests} rewards={rewards} onQuest={setSelectedQuest} onRedeem={redeem} />}
-      {screen === "profile" && <Profile name={name} points={points} completed={completed} coupons={profileCoupons} quests={quests} onLogout={logout} onCouponOpen={(coupon) => setCouponCode(coupon.code)} />}
+      {screen === "profile" && <Profile name={name} points={points} level={level} onHome={() => setScreen("home")} completed={completed} coupons={profileCoupons} quests={quests} onLogout={logout} onCouponOpen={(coupon) => setCouponCode(coupon.code)} />}
       <BottomNav screen={screen} onChange={setScreen} />
       {selectedQuest && <QuestModal quest={selectedQuest} done={completed.includes(selectedQuest.id)} onClose={() => setSelectedQuest(null)} onComplete={() => completeQuest(selectedQuest)} />}
       {openCoupon && <CouponModal coupon={openCoupon} onClose={() => setCouponCode(null)} />}

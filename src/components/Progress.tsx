@@ -1,9 +1,7 @@
-// Полоска прогресса до следующего уровня.
-// Пока считается по формуле дизайнера от баллов; позже процент придёт с бэкенда.
+// Полоска прогресса до следующего уровня. percent: от 0 до 100.
 
-export function Progress({ points }: { points: number }) {
-  const progress = Math.min(100, 42 + Math.max(0, points - 850) / 6);
+export function Progress({ percent }: { percent: number }) {
   return (
-    <div className="progress-track"><span style={{ width: `${progress}%` }} /></div>
+    <div className="progress-track"><span style={{ width: `${percent}%` }} /></div>
   );
 }

@@ -9,7 +9,7 @@ import { delay } from "./client";
 
 // Сколько баллов у нового пользователя в демо.
 // Для настоящего приложения поменяй на 0: так решит бэкенд.
-const START_POINTS = 850;
+const START_POINTS = 0;
 
 const server = { points: START_POINTS, completed: [] as number[], couponCount: 0 };
 

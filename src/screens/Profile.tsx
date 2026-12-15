@@ -8,30 +8,59 @@ import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { Logo } from "../components/Logo";
 import { Progress } from "../components/Progress";
 import { useI18n } from "../i18n/I18nContext";
-import type { Coupon, Quest } from "../types";
+import type { LevelInfo } from "../levels";
+import type { Coupon, IconName, Quest } from "../types";
 
 export function Profile({
-  name, points, completed, coupons, quests, onLogout, onCouponOpen,
-}: { name: string; points: number; completed: number[]; coupons: Coupon[]; quests: Quest[]; onLogout: () => void; onCouponOpen: (coupon: Coupon) => void }) {
+  name, points, level, completed, coupons, quests, onLogout, onCouponOpen, onHome,
+}: { name: string; points: number; level: LevelInfo; completed: number[]; coupons: Coupon[]; quests: Quest[]; onLogout: () => void; onCouponOpen: (coupon: Coupon) => void; onHome: () => void }) {
   const { t } = useI18n();
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [badgeId, setBadgeId] = useState<string | null>(null); // какое достижение открыто
+  const levelLabel = t(`Level ${level.level}`, `Уровень ${level.level}`, `${level.level}-деңгээл`);
+  const streak = Math.min(completed.length, 1); // заглушка, пока «дни подряд» не приходят с бэкенда
+
+  // Достижения: how = что нужно сделать, progress из goal = прогресс.
+  // Названия заданий берём из quests, поэтому они сразу на нужном языке.
+  const questTitle = (id: number) => quests.find((quest) => quest.id === id)?.title ?? "";
+  const badges: { id: string; icon: IconName; name: string; how: string; progress: number; goal: number }[] = [
+    { id: "sprout", icon: "plant", name: t("First Sprout", "Первый росток", "Биринчи өсүмдүк"), how: t("Complete any quest.", "Выполните любое задание.", "Каалаган тапшырманы аткарыңыз."), progress: Math.min(1, completed.length), goal: 1 },
+    { id: "steps", icon: "walk", name: t("Green Steps", "Зелёные шаги", "Жашыл кадамдар"), how: t(`Complete the quest “${questTitle(2)}”.`, `Выполните задание «${questTitle(2)}».`, `«${questTitle(2)}» тапшырмасын аткарыңыз.`), progress: completed.includes(2) ? 1 : 0, goal: 1 },
+    { id: "plastic", icon: "bag", name: t("Plastic Free", "Без пластика", "Пластиксиз"), how: t(`Complete the quest “${questTitle(1)}”.`, `Выполните задание «${questTitle(1)}».`, `«${questTitle(1)}» тапшырмасын аткарыңыз.`), progress: completed.includes(1) ? 1 : 0, goal: 1 },
+    { id: "hero", icon: "spark", name: t("Quest Hero", "Герой заданий", "Тапшырма баатыры"), how: t("Complete 3 quests.", "Выполните 3 задания.", "3 тапшырма аткарыңыз."), progress: Math.min(3, completed.length), goal: 3 },
+  ];
+  const selectedBadge = badges.find((badge) => badge.id === badgeId);
+  const earnedBadges = badges.filter((badge) => badge.progress >= badge.goal).length;
   return (
     <main className="main-screen profile-screen page-enter">
-      <header className="profile-top"><Logo compact /><div className="header-actions"><LanguageSwitcher /><button className="circle-button" aria-label={t("Settings", "Настройки", "Жөндөөлөр")}><Icon name="settings" size={20} /></button></div></header>
-      <section className="profile-identity"><Avatar name={name} large /><h1>{name}</h1><p>{t("Green Explorer · Level 3", "Зелёный исследователь · Уровень 3", "Жашыл изилдөөчү · 3-деңгээл")}</p><span><Icon name="leaf" size={14} /> {t("Bishkek, Kyrgyzstan", "Бишкек, Кыргызстан", "Бишкек, Кыргызстан")}</span></section>
+      <header className="profile-top"><Logo compact onClick={onHome} /><div className="header-actions"><LanguageSwitcher /><button className="circle-button" aria-label={t("Settings", "Настройки", "Жөндөөлөр")}><Icon name="settings" size={20} /></button></div></header>
+      <section className="profile-identity"><Avatar name={name} large /><h1>{name}</h1><p>{level.name} · {levelLabel}</p><span><Icon name="leaf" size={14} /> {t("Bishkek, Kyrgyzstan", "Бишкек, Кыргызстан", "Бишкек, Кыргызстан")}</span></section>
       <section className="journey-card">
-        <div className="journey-head"><div><span>{t("YOUR ECO JOURNEY", "ВАШ ЭКО-ПУТЬ", "СИЗДИН ЭКО-ЖОЛ")}</span><h2>{t("Level 3", "Уровень 3", "3-деңгээл")}</h2></div><div><b>{points.toLocaleString()}</b><small>{t("Eco Points", "Эко-баллы", "Эко-упайлар")}</small></div></div>
-        <Progress points={points} />
-        <p><span>{t("Green Explorer", "Зелёный исследователь", "Жашыл изилдөөчү")}</span><b>{t(`${Math.max(1, 290 - Math.max(0, points - 850))} pts to Nature Guardian`, `${Math.max(1, 290 - Math.max(0, points - 850))} баллов до Хранителя природы`, `Жаратылыш сакчысына чейин ${Math.max(1, 290 - Math.max(0, points - 850))} упай`)}</b></p>
+        <div className="journey-head"><div><span>{t("YOUR ECO JOURNEY", "ВАШ ЭКО-ПУТЬ", "СИЗДИН ЭКО-ЖОЛ")}</span><h2>{levelLabel}</h2></div><div><b>{points.toLocaleString()}</b><small>{t("Eco Points", "Эко-баллы", "Эко-упайлар")}</small></div></div>
+        <Progress percent={level.percent} />
+        <p><span>{level.name}</span><b>{level.isMax ? "MAX" : t(`${level.toNext} pts to ${level.nextName}`, `${level.toNext} баллов до «${level.nextName}»`, `«${level.nextName}» чейин ${level.toNext} упай`)}</b></p>
       </section>
-      <section className="profile-stats"><div><b>{8 + completed.length}</b><span>{t("Quests done", "Заданий", "Тапшырма")}</span></div><div><b>{12 + completed.length * 2}</b><span>{t("Bags saved", "Пакетов", "Баштык")}</span></div><div><b>{4 + completed.length}</b><span>{t("Day streak", "Дней подряд", "Күн катары")}</span></div></section>
-      <div className="section-title profile-title"><div><p>{t("COLLECTION", "КОЛЛЕКЦИЯ", "ЖЫЙНАК")}</p><h2>{t("Achievements", "Достижения", "Жетишкендиктер")}</h2></div><button>{t("See all", "Все", "Баары")}</button></div>
+      <section className="profile-stats"><div><b>{completed.length}</b><span>{t("Quests done", "Заданий", "Тапшырма")}</span></div><div><b>{completed.length * 2}</b><span>{t("Bags saved", "Пакетов", "Баштык")}</span></div><div><b>{streak}</b><span>{t("Day streak", "Дней подряд", "Күн катары")}</span></div></section>
+      <div className="section-title profile-title"><div><p>{t("COLLECTION", "КОЛЛЕКЦИЯ", "ЖЫЙНАК")}</p><h2>{t("Achievements", "Достижения", "Жетишкендиктер")}</h2></div><span>{earnedBadges}/{badges.length}</span></div>
       <section className="badges">
-        <div><span><Icon name="plant" /></span><b>{t("First Sprout", "Первый росток", "Биринчи өсүмдүк")}</b></div>
-        <div><span><Icon name="walk" /></span><b>{t("Green Steps", "Зелёные шаги", "Жашыл кадамдар")}</b></div>
-        <div><span><Icon name="bag" /></span><b>{t("Plastic Free", "Без пластика", "Пластиксиз")}</b></div>
-        <div className={completed.length < 3 ? "locked" : ""}><span><Icon name={completed.length < 3 ? "lock" : "spark"} /></span><b>{t("Quest Hero", "Герой заданий", "Тапшырма баатыры")}</b></div>
+        {badges.map((badge) => {
+          const done = badge.progress >= badge.goal;
+          return (
+            <button key={badge.id} type="button" className={`${done ? "" : "locked"} ${badgeId === badge.id ? "selected" : ""}`} onClick={() => setBadgeId(badgeId === badge.id ? null : badge.id)}>
+              <span><Icon name={done ? badge.icon : "lock"} /></span><b>{badge.name}</b>
+            </button>
+          );
+        })}
       </section>
+      {selectedBadge ? (
+        <div className="badge-detail">
+          <b>{selectedBadge.name}</b>
+          <p>{selectedBadge.how}</p>
+          <small>{selectedBadge.progress >= selectedBadge.goal ? t("Earned ✓", "Получено ✓", "Алынды ✓") : `${selectedBadge.progress} / ${selectedBadge.goal}`}</small>
+        </div>
+      ) : (
+        <p className="badges-hint">{t("Tap a badge to see how to earn it.", "Нажмите на достижение, чтобы узнать, как его получить.", "Жетишкендикти кантип алууну билүү үчүн басыңыз.")}</p>
+      )}
       <div className="section-title profile-title"><div><p>{t("YOUR REWARDS", "ВАШИ НАГРАДЫ", "СИЗДИН СЫЙЛЫКТАР")}</p><h2>{t("My coupons", "Мои купоны", "Менин купондорум")}</h2></div><span>{coupons.length}</span></div>
       {coupons.length ? (
         <div className="coupon-list">

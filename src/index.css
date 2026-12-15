@@ -103,6 +103,7 @@ h1, h2, h3, .logo {
 }
 .logo-mark svg { transform: rotate(3deg); }
 .logo-compact { font-size: 18px; }
+.logo-button { padding: 0; border: 0; color: inherit; background: none; cursor: pointer; }
 .logo-compact .logo-mark { width: 31px; height: 31px; border-radius: 10px 10px 10px 4px; }
 
 .onboarding {
@@ -254,6 +255,9 @@ h1, h2, h3, .logo {
 }
 .primary-button:hover { background: #2f6b4b; transform: translateY(-1px); }
 .primary-button:active { transform: translateY(1px) scale(.99); }
+.how-card { display: grid; place-items: center; }
+.how-card span { width: 112px; height: 112px; display: grid; place-items: center; border-radius: 34px 34px 34px 10px; color: white; background: var(--green); box-shadow: 14px 14px 0 rgba(168, 207, 155, .55); }
+.skip-link { display: block; margin: 14px auto 0; padding: 4px 10px; border: 0; color: var(--ink-soft); background: none; font-size: 12px; font-weight: 700; }
 .pager { display: flex; justify-content: center; gap: 5px; margin-top: 18px; }
 .pager i { width: 5px; height: 5px; border-radius: 5px; background: #d3ddcf; }
 .pager i.active { width: 17px; background: var(--green); }
@@ -308,6 +312,8 @@ h1, h2, h3, .logo {
 .input-wrap svg { position: absolute; z-index: 1; left: 15px; top: 16px; color: #789086; }
 .input-wrap input { padding-left: 44px; }
 .form-error { margin: -3px 2px 0; color: #a54b45; font-size: 11px; line-height: 1.4; }
+.auth input[aria-invalid="true"] { border-color: #c0675e; }
+.auth label .form-error { font: 500 11px "DM Sans"; }
 .auth form .primary-button { margin-top: 3px; }
 .auth-switch { margin: 20px 0 0; text-align: center; color: var(--ink-soft); font-size: 12px; }
 .auth-switch button { border: 0; color: var(--green); background: none; font-weight: 700; }
@@ -336,6 +342,9 @@ h1, h2, h3, .logo {
   padding-left: 8px;
 }
 .screen-header { margin-bottom: 19px; }
+.screen-header > div:first-child { min-width: 0; }
+.screen-header h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.screen-header .header-actions { flex: 0 0 auto; margin-left: 10px; }
 .screen-header p, .title-header p {
   margin: 0 0 3px;
   color: var(--green);
@@ -627,7 +636,7 @@ h1, h2, h3, .logo {
 .profile-top { margin-bottom: 17px; }
 .profile-top .circle-button { width: 35px; height: 35px; }
 .profile-identity { display: flex; flex-direction: column; align-items: center; padding: 6px 0 19px; }
-.profile-identity h1 { margin: 10px 0 2px; font-size: 23px; }
+.profile-identity h1 { max-width: 100%; margin: 10px 0 2px; font-size: 23px; text-align: center; overflow-wrap: anywhere; }
 .profile-identity p { margin: 0; color: var(--green); font-size: 11px; font-weight: 700; }
 .profile-identity > span { display: flex; align-items: center; gap: 4px; margin-top: 7px; color: var(--ink-soft); font-size: 9px; }
 .journey-card { padding: 18px; border-radius: 21px; color: white; background: var(--forest); box-shadow: 0 12px 25px rgba(23,63,53,.16); }
@@ -650,7 +659,13 @@ h1, h2, h3, .logo {
 .profile-title button { border: 0; color: var(--green); background: none; font-size: 9px; font-weight: 700; }
 .profile-title > span { min-width: 22px; height: 22px; display: grid; place-items: center; border-radius: 8px; color: var(--green); background: var(--pale); font-size: 9px; font-weight: 800; }
 .badges { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
-.badges > div { min-width: 0; text-align: center; }
+.badges > button { min-width: 0; padding: 0; border: 0; color: inherit; background: none; text-align: center; }
+.badges .selected span { border-color: var(--green); }
+.badge-detail { margin-top: 11px; padding: 12px 14px; border-radius: 15px; background: var(--pale); }
+.badge-detail b { font-size: 11px; }
+.badge-detail p { margin: 4px 0; color: var(--ink-soft); font-size: 10px; line-height: 1.45; }
+.badge-detail small { color: var(--green); font-size: 9px; font-weight: 800; }
+.badges-hint { margin: 10px 0 0; color: var(--ink-soft); font-size: 9px; text-align: center; }
 .badges span { width: 53px; height: 53px; display: grid; place-items: center; margin: auto; border: 1px solid #d6e4d2; border-radius: 18px; color: var(--green); background: var(--pale); box-shadow: inset 0 0 0 4px white; }
 .badges b { display: block; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; color: var(--ink-soft); font-size: 7px; white-space: nowrap; }
 .badges .locked { opacity: .43; filter: grayscale(1); }
@@ -681,8 +696,10 @@ h1, h2, h3, .logo {
 .history-panel span { margin-left: auto; color: var(--green); }
 
 @media (min-width: 600px) {
-  .app-shell { min-height: calc(100vh - 36px); margin: 18px auto; border-radius: 34px; }
-  .bottom-nav { bottom: 18px; border-radius: 0 0 34px 34px; }
+  #root { padding-top: 18px; }
+  .app-shell { min-height: calc(100vh - 18px); margin: 0 auto; border-radius: 34px 34px 0 0; }
+  .onboarding, .auth, .main-screen { min-height: calc(100vh - 18px); }
+  .bottom-nav { bottom: 0; border-radius: 0; }
   .modal-backdrop { align-items: center; }
   .quest-modal { max-height: calc(100vh - 38px); border-radius: 30px; }
 }
