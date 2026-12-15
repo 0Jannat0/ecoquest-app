@@ -3,7 +3,7 @@
 // обменять награду). Все данные о баллах и купонах берём из api/ (мок или настоящий бэкенд).
 // Экраны (screens/) сами ничего не решают: получают данные и функции через props.
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
 import { BottomNav } from "./components/BottomNav";
 import { CouponModal } from "./components/CouponModal";
@@ -37,6 +37,7 @@ export function EcoQuestApp() {
   const [couponCode, setCouponCode] = useState<string | null>(null); // какой купон открыт
   const [toast, setToast] = useState<{ title: string; message: string; kind?: "error" } | null>(null);
   const busy = useRef(false); // защита от двойного нажатия, пока идёт запрос
+  const scrollRef = useRef<HTMLDivElement>(null); // прокручиваемая область внутри рамки
 
   // key заставляет React заново показать анимацию, когда появляется новое уведомление
   const toastKey = useMemo(() => `${toast?.title ?? ""}${toast?.message ?? ""}`, [toast]);
@@ -55,6 +56,11 @@ export function EcoQuestApp() {
     );
   }
 
+  // При смене экрана возвращаемся в начало страницы
+  useEffect(() => {
+    scrollRef.current?.scrollTo(0, 0);
+  }, [screen]);
+
   function goToQuests() {
     setScreen("quests");
     setTab("quests");
@@ -67,6 +73,24 @@ export function EcoQuestApp() {
     setPoints(user.points);
     setCompleted([]);
     setCoupons([]);
+    setScreen("home");
+    setTab("quests");
+    setStage("app");
+  }
+
+  // Вход: берём баллы, выполненные задания и купоны уже существующего пользователя
+  async function login(email: string, password: string) {
+    const { user } = await api.login(email, password);
+    const me = await api.getMe();
+    setName(user.name);
+    setPoints(me.points);
+    setCompleted(me.completedQuests);
+    setCoupons(
+      me.coupons.flatMap((c) => {
+        const reward = rewardTranslations.en.find((r) => r.id === c.rewardId);
+        return reward ? [{ ...reward, code: c.code }] : [];
+      }),
+    );
     setScreen("home");
     setTab("quests");
     setStage("app");
@@ -133,8 +157,7 @@ export function EcoQuestApp() {
 
   // Какой «этап» показывать
   if (stage === "welcome") return <div className="app-shell"><Onboarding onNext={() => setStage("register")} /></div>;
-  if (stage === "register") return <div className="app-shell"><Registration onBack={() => setStage("welcome")} onSubmit={register} /></div>;
-
+  if (stage === "register") return <div className="app-shell"><Registration onBack={() => setStage("welcome")} onRegister={register} onLogin={login} /></div>;
   // Купоны с названиями на текущем языке
   const profileCoupons = coupons.map((coupon) => ({ ...coupon, ...rewards.find((reward) => reward.id === coupon.id) }));
   const openCoupon = profileCoupons.find((coupon) => coupon.code === couponCode);
@@ -145,9 +168,11 @@ export function EcoQuestApp() {
   // Внутри приложения: один из трёх экранов + нижнее меню
   return (
     <div className="app-shell app-active">
-      {screen === "home" && <Dashboard name={name} points={points} level={level} completed={completed} dailyQuest={quests[0]} onQuests={goToQuests} onProfile={() => setScreen("profile")} />}
-      {screen === "quests" && <QuestsShop tab={tab} setTab={setTab} completed={completed} points={points} quests={quests} rewards={rewards} onQuest={setSelectedQuest} onRedeem={redeem} />}
-      {screen === "profile" && <Profile name={name} points={points} level={level} onHome={() => setScreen("home")} completed={completed} coupons={profileCoupons} quests={quests} onLogout={logout} onCouponOpen={(coupon) => setCouponCode(coupon.code)} />}
+      <div className="app-scroll" ref={scrollRef}>
+        {screen === "home" && <Dashboard name={name} points={points} level={level} completed={completed} dailyQuest={quests[0]} onQuests={goToQuests} onProfile={() => setScreen("profile")} />}
+        {screen === "quests" && <QuestsShop tab={tab} setTab={setTab} completed={completed} points={points} quests={quests} rewards={rewards} onQuest={setSelectedQuest} onRedeem={redeem} />}
+        {screen === "profile" && <Profile name={name} points={points} level={level} onHome={() => setScreen("home")} completed={completed} coupons={profileCoupons} quests={quests} onLogout={logout} onCouponOpen={(coupon) => setCouponCode(coupon.code)} />}
+      </div>
       <BottomNav screen={screen} onChange={setScreen} />
       {selectedQuest && <QuestModal quest={selectedQuest} done={completed.includes(selectedQuest.id)} onClose={() => setSelectedQuest(null)} onComplete={() => completeQuest(selectedQuest)} />}
       {openCoupon && <CouponModal coupon={openCoupon} onClose={() => setCouponCode(null)} />}

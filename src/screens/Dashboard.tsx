@@ -21,7 +21,6 @@ export function Dashboard({ name, points, level, completed, dailyQuest, onQuests
         <div><p>{t("GOOD MORNING", "ДОБРОЕ УТРО", "КУТМАН ТАҢ")}</p><h1>{t("Hello", "Привет", "Салам")}, {firstName}!</h1></div>
         <div className="header-actions"><LanguageSwitcher /><button className="avatar-button" onClick={onProfile} aria-label={t("Open profile", "Открыть профиль", "Профилди ачуу")}><Avatar name={name} /></button></div>
       </header>
-
       <section className="balance-card">
         <div className="balance-orbit orbit-one" /><div className="balance-orbit orbit-two" />
         <div className="balance-top"><span className="points-leaf"><Icon name="leaf" size={20} /></span><span>{t("YOUR ECO POINTS", "ВАШИ ЭКО-БАЛЛЫ", "СИЗДИН ЭКО-УПАЙЛАР")}</span></div>
@@ -31,7 +30,7 @@ export function Dashboard({ name, points, level, completed, dailyQuest, onQuests
         <p>{level.isMax ? t("Maximum level reached!", "Максимальный уровень достигнут!", "Эң жогорку деңгээлге жеттиңиз!") : t(`${level.toNext} points until ${level.nextName}`, `${level.toNext} баллов до уровня «${level.nextName}»`, `«${level.nextName}» деңгээлине чейин ${level.toNext} упай`)}</p>
       </section>
 
-      <div className="section-title"><div><p>{t("TODAY'S PICK", "ВЫБОР ДНЯ", "БҮГҮНКҮ ТАНДОО")}</p><h2>{t("Daily challenge", "Задание дня", "Күндүн тапшырмасы")}</h2></div><span className="streak"><Icon name="sun" size={15} /> {t("Day streak: ${streak}", "Дней подряд: ${streak}", "Күн катары: ${streak}")}</span></div>
+      <div className="section-title"><div><p>{t("TODAY'S PICK", "ВЫБОР ДНЯ", "БҮГҮНКҮ ТАНДОО")}</p><h2>{t("Daily challenge", "Задание дня", "Күндүн тапшырмасы")}</h2></div><span className="streak"><Icon name="sun" size={15} /> {t(`Day streak: ${streak}`, `Дней подряд: ${streak}`, `Күн катары: ${streak}`)}</span></div>
       <section className={`daily-card ${dailyDone ? "done" : ""}`}>
         <div className="quest-art mint"><Icon name="bag" size={30} /></div>
         <div className="daily-copy"><span className="mini-tag">{dailyDone ? t("COMPLETED", "ВЫПОЛНЕНО", "АТКАРЫЛДЫ") : t("EASY · 1 DAY", "ЛЕГКО · 1 ДЕНЬ", "ОҢОЙ · 1 КҮН")}</span><h3>{dailyQuest.title}</h3><p>{dailyQuest.description}</p><div className="daily-bottom"><b>+50 {t("points", "баллов", "упай")}</b><button onClick={onQuests}>{dailyDone ? t("View", "Открыть", "Көрүү") : t("Start quest", "Начать", "Баштоо")} <Icon name="arrow" size={15} /></button></div></div>
