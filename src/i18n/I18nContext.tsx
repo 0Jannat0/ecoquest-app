@@ -1,7 +1,4 @@
 // Переключение языка (EN / RU / KG).
-// Контекст = «общая переменная», которую видят все компоненты без передачи через props.
-// В любом компоненте пишем: const { t } = useI18n();
-// и используем t("English", "Русский", "Кыргызча").
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Language } from "../types";

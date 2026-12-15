@@ -1,5 +1,5 @@
 // Экран «Профиль»: уровень, статистика, достижения, купоны, история, выход.
-// Купон с кодом показывается здесь: это то, что пользователь предъявляет партнёру.
+// Купон с кодом показывается здесь
 
 import { useState } from "react";
 import { Avatar } from "../components/Avatar";
@@ -20,8 +20,7 @@ export function Profile({
   const levelLabel = t(`Level ${level.level}`, `Уровень ${level.level}`, `${level.level}-деңгээл`);
   const streak = Math.min(completed.length, 1); // заглушка, пока «дни подряд» не приходят с бэкенда
 
-  // Достижения: how = что нужно сделать, progress из goal = прогресс.
-  // Названия заданий берём из quests, поэтому они сразу на нужном языке.
+  // Достижения:
   const questTitle = (id: number) => quests.find((quest) => quest.id === id)?.title ?? "";
   const badges: { id: string; icon: IconName; name: string; how: string; progress: number; goal: number }[] = [
     { id: "sprout", icon: "plant", name: t("First Sprout", "Первый росток", "Биринчи өсүмдүк"), how: t("Complete any quest.", "Выполните любое задание.", "Каалаган тапшырманы аткарыңыз."), progress: Math.min(1, completed.length), goal: 1 },

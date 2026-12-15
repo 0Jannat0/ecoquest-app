@@ -1,8 +1,3 @@
-// «Мозг» приложения: здесь хранится всё общее состояние (баллы, выполненные
-// задания, купоны, текущий экран) и логика действий (регистрация, выполнить задание,
-// обменять награду). Все данные о баллах и купонах берём из api/ (мок или настоящий бэкенд).
-// Экраны (screens/) сами ничего не решают: получают данные и функции через props.
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
 import { BottomNav } from "./components/BottomNav";
@@ -34,12 +29,11 @@ export function EcoQuestApp() {
   const [completed, setCompleted] = useState<number[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [selectedQuest, setSelectedQuest] = useState<Quest | null>(null);
-  const [couponCode, setCouponCode] = useState<string | null>(null); // какой купон открыт
+  const [couponCode, setCouponCode] = useState<string | null>(null);
   const [toast, setToast] = useState<{ title: string; message: string; kind?: "error" } | null>(null);
-  const busy = useRef(false); // защита от двойного нажатия, пока идёт запрос
-  const scrollRef = useRef<HTMLDivElement>(null); // прокручиваемая область внутри рамки
+  const busy = useRef(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  // key заставляет React заново показать анимацию, когда появляется новое уведомление
   const toastKey = useMemo(() => `${toast?.title ?? ""}${toast?.message ?? ""}`, [toast]);
 
   // Всплывающее уведомление на 3,6 секунды
@@ -56,7 +50,6 @@ export function EcoQuestApp() {
     );
   }
 
-  // При смене экрана возвращаемся в начало страницы
   useEffect(() => {
     scrollRef.current?.scrollTo(0, 0);
   }, [screen]);
@@ -66,7 +59,7 @@ export function EcoQuestApp() {
     setTab("quests");
   }
 
-  // Регистрация: данные пользователя приходят от API. Прошлый прогресс сбрасывается.
+  // Регистрация:
   async function register(newName: string, email: string, password: string) {
     const { user } = await api.register(newName, email, password);
     setName(user.name);
@@ -78,7 +71,7 @@ export function EcoQuestApp() {
     setStage("app");
   }
 
-  // Вход: берём баллы, выполненные задания и купоны уже существующего пользователя
+  // Вход:
   async function login(email: string, password: string) {
     const { user } = await api.login(email, password);
     const me = await api.getMe();
@@ -96,7 +89,7 @@ export function EcoQuestApp() {
     setStage("app");
   }
 
-  // Выход: забываем токен и очищаем данные, чтобы следующий пользователь их не увидел
+  // Выход:
   function logout() {
     api.logout();
     setName("");
@@ -130,7 +123,7 @@ export function EcoQuestApp() {
 
   async function redeem(reward: Reward) {
     if (busy.current) return;
-    // Быстрая проверка на фронте, чтобы сразу показать понятное сообщение
+
     if (points < reward.cost) {
       notify(
         t("Not enough points yet", "Пока недостаточно баллов", "Упай жетишсиз"),
@@ -141,7 +134,7 @@ export function EcoQuestApp() {
     }
     busy.current = true;
     try {
-      const result = await api.redeemReward(reward.id); // код купона выдаёт API
+      const result = await api.redeemReward(reward.id);
       setPoints(result.points);
       setCoupons((value) => [...value, { ...reward, code: result.code }]);
       notify(
@@ -155,13 +148,12 @@ export function EcoQuestApp() {
     }
   }
 
-  // Какой «этап» показывать
   if (stage === "welcome") return <div className="app-shell"><Onboarding onNext={() => setStage("register")} /></div>;
   if (stage === "register") return <div className="app-shell"><Registration onBack={() => setStage("welcome")} onRegister={register} onLogin={login} /></div>;
   // Купоны с названиями на текущем языке
   const profileCoupons = coupons.map((coupon) => ({ ...coupon, ...rewards.find((reward) => reward.id === coupon.id) }));
   const openCoupon = profileCoupons.find((coupon) => coupon.code === couponCode);
-  // Уровень считаем по всем заработанным баллам (сумма наград за выполненные задания)
+  // Уровень (сумма наград за выполненные задания)
   const earned = quests.filter((quest) => completed.includes(quest.id)).reduce((sum, quest) => sum + quest.reward, 0);
   const level = getLevelInfo(earned, language);
 

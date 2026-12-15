@@ -1,7 +1,3 @@
-// Все типы проекта в одном месте.
-// Тип описывает «форму» данных: какие поля есть у задания, награды и т.д.
-// Когда бэкендер пришлёт формат данных, сверяем его именно с этим файлом.
-
 export type Screen = "home" | "quests" | "profile";
 export type QuestTab = "quests" | "shop";
 export type Language = "en" | "ru" | "ky";
@@ -36,9 +32,9 @@ export type Quest = {
   title: string;
   description: string;
   details: string;
-  reward: number; // сколько баллов дают
+  reward: number;
   icon: IconName;
-  tone: string; // цветовая тема карточки (класс в index.css)
+  tone: string;
 };
 
 export type Reward = {
@@ -46,10 +42,9 @@ export type Reward = {
   partner: string;
   category: string;
   discount: string;
-  cost: number; // сколько баллов стоит
+  cost: number;
   icon: IconName;
   tone: string;
 };
 
-// Купон = награда + код, который показываем партнёру
 export type Coupon = Reward & { code: string };

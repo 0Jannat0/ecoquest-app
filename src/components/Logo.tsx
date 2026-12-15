@@ -1,6 +1,5 @@
 import { Icon } from "./Icon";
 
-// Если передать onClick, логотип становится кнопкой (например, возврат на главную).
 export function Logo({ compact = false, onClick }: { compact?: boolean; onClick?: () => void }) {
   const className = `logo ${compact ? "logo-compact" : ""}`;
   const content = (

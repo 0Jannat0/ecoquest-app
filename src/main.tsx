@@ -1,4 +1,4 @@
-// Точка входа: отсюда браузер запускает приложение (в index.html есть <div id="root">).
+// Точка входа:
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

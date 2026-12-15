@@ -1,7 +1,4 @@
-// МОК-СЕРВЕР: притворяется бэкендом, пока настоящего нет.
-// Помнит пользователей в памяти (до перезагрузки страницы): у каждого свои баллы,
-// выполненные задания и купоны. Когда бэкенд заработает, этот файл не нужен
-// (достаточно VITE_USE_MOCKS=false).
+// МОК-СЕРВЕР:
 
 import { questTranslations } from "../data/quests";
 import { rewardTranslations } from "../data/rewards";
@@ -9,11 +6,11 @@ import { delay } from "./client";
 
 type MockUser = { name: string; password: string; points: number; completed: number[]; coupons: { rewardId: number; code: string }[] };
 
-// email -> пользователь. Демо-аккаунт уже есть, чтобы можно было сразу войти.
+// Демо-аккаунт уже есть, чтобы можно было сразу войти.
 const users: Record<string, MockUser> = {
   "aisuluu@university.edu": { name: "Aisuluu", password: "123456", points: 120, completed: [1, 2], coupons: [] },
 };
-let current: string | null = null; // кто сейчас «вошёл»
+let current: string | null = null;
 
 const key = (email: string) => email.trim().toLowerCase();
 function me(): MockUser {

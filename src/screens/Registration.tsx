@@ -1,5 +1,4 @@
 // Экран 2: регистрация и вход (один экран, два режима).
-// Поля формы хранятся в состоянии (useState).
 
 import { useState, type FormEvent } from "react";
 import { Icon } from "../components/Icon";
@@ -12,16 +11,16 @@ export function Registration({ onBack, onRegister, onLogin }: {
   onLogin: (email: string, password: string) => Promise<void>;
 }) {
   const { t } = useI18n();
-  const [mode, setMode] = useState<"register" | "login">("register"); // регистрация или вход
+  const [mode, setMode] = useState<"register" | "login">("register");
   const isLogin = mode === "login";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(""); // ошибка от сервера
-  const [errors, setErrors] = useState({ name: "", email: "", password: "" }); // ошибки по полям
-  const [submitting, setSubmitting] = useState(false); // пока идёт запрос, кнопка неактивна
+  const [error, setError] = useState("");
+  const [errors, setErrors] = useState({ name: "", email: "", password: "" });
+  const [submitting, setSubmitting] = useState(false);
 
-  // Проверка email: возвращает текст ошибки или "", если всё хорошо
+  // Проверка email:
   function checkEmail(value: string) {
     const v = value.trim();
     if (!v) return t("Enter your email", "Введите email", "Электрондук почтаңызды жазыңыз");
@@ -37,21 +36,21 @@ export function Registration({ onBack, onRegister, onLogin }: {
   }
 
   async function submit(event: FormEvent) {
-    event.preventDefault(); // не даём браузеру перезагрузить страницу
+    event.preventDefault();
     const found = {
       name: isLogin || name.trim() ? "" : t("Enter your name", "Введите имя", "Атыңызды жазыңыз"),
       email: checkEmail(email),
       password: password.length >= 6 ? "" : t("Password must be at least 6 characters", "Пароль должен содержать не менее 6 символов", "Сырсөз кеминде 6 белгиден турушу керек"),
     };
     setErrors(found);
-    if (found.name || found.email || found.password) return; // есть ошибки: не отправляем
+    if (found.name || found.email || found.password) return;
     setError("");
     setSubmitting(true);
     try {
       if (isLogin) await onLogin(email.trim(), password);
       else await onRegister(name.trim(), email.trim(), password);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Error"); // текст ошибки от сервера
+      setError(e instanceof Error ? e.message : "Error");
       setSubmitting(false);
     }
   }

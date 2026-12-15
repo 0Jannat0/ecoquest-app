@@ -13,7 +13,7 @@ export function getLevelInfo(earned: number, language: Language) {
     if (earned >= item.from) index = i;
   });
   const current = LEVELS[index];
-  const next = LEVELS[index + 1]; // undefined, если это последний уровень
+  const next = LEVELS[index + 1];
   const size = next ? next.from - current.from : 1;
   const inLevel = next ? earned - current.from : 1;
   return {

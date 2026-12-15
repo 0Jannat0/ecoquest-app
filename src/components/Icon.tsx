@@ -1,5 +1,4 @@
 // Все иконки приложения в одном компоненте: <Icon name="leaf" size={20} />
-// Иконки нарисованы SVG-путями, поэтому не нужны картинки и они красятся через color.
 
 import type { ReactNode } from "react";
 import type { IconName } from "../types";

@@ -1,15 +1,9 @@
-// Обёртка над fetch: все запросы к настоящему бэкенду идут через неё.
-// Она сама подставляет токен (пропуск пользователя) и превращает ошибки сервера
-// в понятный текст.
+// Обёртка над fetch
 
 const BASE_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
 
-// true = работаем на мок-сервере (фейковые данные), false = ходим на настоящий бэкенд.
-// Переключается в файле .env: VITE_USE_MOCKS=false
 export const USE_MOCKS: boolean = import.meta.env.VITE_USE_MOCKS !== "false";
 
-// Токен храним в localStorage (память браузера). Обёрнуто в try/catch,
-// потому что в приватном режиме браузер может его запретить.
 export const tokenStore = {
   get(): string | null {
     try { return localStorage.getItem("token"); } catch { return null; }
@@ -35,7 +29,6 @@ export async function request<T>(path: string, options: { method?: string; body?
   });
 
   if (!res.ok) {
-    // Достаём текст ошибки, который прислал бэкенд ({ "message": "..." })
     let message = "Request failed";
     try {
       const data = await res.json();
@@ -46,5 +39,4 @@ export async function request<T>(path: string, options: { method?: string; body?
   return res.json() as Promise<T>;
 }
 
-// Небольшая задержка для мок-сервера, чтобы вёл себя как настоящая сеть
 export const delay = (ms = 250) => new Promise((resolve) => setTimeout(resolve, ms));

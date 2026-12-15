@@ -1,5 +1,4 @@
 // Экран «Главная»: баланс, задание дня, результат за месяц.
-// Компонент только показывает то, что ему дали через props (name, points...).
 
 import { Avatar } from "../components/Avatar";
 import { Icon } from "../components/Icon";
