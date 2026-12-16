@@ -8,7 +8,7 @@ import { useI18n } from "../i18n/I18nContext";
 import type { LevelInfo } from "../levels";
 import type { Quest } from "../types";
 
-export function Dashboard({ name, points, level, completed, dailyQuest, onQuests, onProfile }: { name: string; points: number; level: LevelInfo; completed: number[]; dailyQuest: Quest; onQuests: () => void; onProfile: () => void }) {
+export function Dashboard({ children, name, points, level, completed, dailyQuest, onQuests, onProfile }: { children?: import("react").ReactNode; name: string; points: number; level: LevelInfo; completed: number[]; dailyQuest: Quest; onQuests: () => void; onProfile: () => void }) {
   const { t } = useI18n();
   const firstName = name.split(" ")[0];
   const dailyDone = completed.includes(1);
@@ -36,6 +36,7 @@ export function Dashboard({ name, points, level, completed, dailyQuest, onQuests
       </section>
       <button className="secondary-button" onClick={onQuests}>{t("View All Quests", "Все задания", "Бардык тапшырмалар")} <Icon name="arrow" size={18} /></button>
 
+      {children}
       <div className="section-title"><div><p>{t("YOUR DIFFERENCE", "ВАШ ВКЛАД", "СИЗДИН САЛЫМ")}</p><h2>{t("Impact this month", "Результат за месяц", "Бул айдагы таасир")}</h2></div></div>
       <section className="impact-grid">
         <div><span className="impact-icon"><Icon name="bag" size={20} /></span><b>{completed.length * 2}</b><p>{t("Plastic bags avoided", "Пакетов сохранено", "Баштык үнөмдөлдү")}</p></div>

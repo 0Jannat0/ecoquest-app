@@ -1,5 +1,5 @@
 import { USE_MOCKS, request, tokenStore } from "./client";
-import { mockCompleteQuest, mockLogin, mockLogout, mockMe, mockRedeemReward, mockRegister } from "./mock";
+import { mockCompleteQuest, mockConfirmEvent, mockLogin, mockLogout, mockMe, mockRedeemReward, mockRegister } from "./mock";
 export type AuthResponse = { token: string; user: { name: string; points: number } };
 
 // Регистрация: POST /auth/register
@@ -37,6 +37,12 @@ export async function completeQuest(questId: number): Promise<{ points: number }
 export async function redeemReward(rewardId: number): Promise<{ points: number; code: string }> {
   if (USE_MOCKS) return mockRedeemReward(rewardId);
   return request<{ points: number; code: string }>(`/rewards/${rewardId}/redeem`, { method: "POST" });
+}
+
+// Подтвердить участие: POST /events/:id/confirm  -  { points }
+export async function confirmEvent(eventId: number, bonus: number): Promise<{ points: number }> {
+  if (USE_MOCKS) return mockConfirmEvent(bonus);
+  return request<{ points: number }>(`/events/${eventId}/confirm`, { method: "POST" });
 }
 
 // Выход: забываем токен

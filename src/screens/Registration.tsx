@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Icon } from "../components/Icon";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { useI18n } from "../i18n/I18nContext";
+import { checkEmail } from "../utils/validation";
 
 export function Registration({ onBack, onRegister, onLogin }: {
   onBack: () => void;
@@ -20,15 +21,6 @@ export function Registration({ onBack, onRegister, onLogin }: {
   const [errors, setErrors] = useState({ name: "", email: "", password: "" });
   const [submitting, setSubmitting] = useState(false);
 
-  // Проверка email:
-  function checkEmail(value: string) {
-    const v = value.trim();
-    if (!v) return t("Enter your email", "Введите email", "Электрондук почтаңызды жазыңыз");
-    if (!v.includes("@")) return t("Email must contain @, for example name@mail.com", "В email должен быть символ @, например name@mail.com", "Email'де @ белгиси болушу керек, мисалы name@mail.com");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return t("Add a domain after @, for example mail.com", "После @ укажите домен, например mail.com", "@ белгисинен кийин домен жазыңыз, мисалы mail.com");
-    return "";
-  }
-
   function switchMode() {
     setMode(isLogin ? "register" : "login");
     setErrors({ name: "", email: "", password: "" });
@@ -39,7 +31,7 @@ export function Registration({ onBack, onRegister, onLogin }: {
     event.preventDefault();
     const found = {
       name: isLogin || name.trim() ? "" : t("Enter your name", "Введите имя", "Атыңызды жазыңыз"),
-      email: checkEmail(email),
+      email: checkEmail(email, t),
       password: password.length >= 6 ? "" : t("Password must be at least 6 characters", "Пароль должен содержать не менее 6 символов", "Сырсөз кеминде 6 белгиден турушу керек"),
     };
     setErrors(found);

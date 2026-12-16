@@ -55,6 +55,13 @@ export async function mockCompleteQuest(questId: number) {
   return { points: user.points };
 }
 
+export async function mockConfirmEvent(bonus: number) {
+  await delay();
+  const user = me();
+  user.points += bonus;
+  return { points: user.points };
+}
+
 export async function mockRedeemReward(rewardId: number) {
   await delay();
   const user = me();

@@ -3,36 +3,32 @@
 
 import { useState } from "react";
 import { Avatar } from "../components/Avatar";
+import { CouponCard } from "../components/CouponSheet";
 import { Icon } from "../components/Icon";
 import { LanguageSwitcher } from "../components/LanguageSwitcher";
 import { Logo } from "../components/Logo";
 import { Progress } from "../components/Progress";
 import { useI18n } from "../i18n/I18nContext";
 import type { LevelInfo } from "../levels";
-import type { Coupon, IconName, Quest } from "../types";
+import { getBadges } from "../badges";
+import type { Coupon, Quest } from "../types";
 
-export function Profile({
-  name, points, level, completed, coupons, quests, onLogout, onCouponOpen, onHome,
-}: { name: string; points: number; level: LevelInfo; completed: number[]; coupons: Coupon[]; quests: Quest[]; onLogout: () => void; onCouponOpen: (coupon: Coupon) => void; onHome: () => void }) {
+export function Profile({ children,
+  name, points, level, completed, coupons, quests, onLogout, onCouponOpen, onHome, onSettings,
+}: { children?: import("react").ReactNode; name: string; points: number; level: LevelInfo; completed: number[]; coupons: Coupon[]; quests: Quest[]; onLogout: () => void; onCouponOpen: (coupon: Coupon) => void; onHome: () => void; onSettings: () => void }) {
   const { t } = useI18n();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [badgeId, setBadgeId] = useState<string | null>(null); // какое достижение открыто
   const levelLabel = t(`Level ${level.level}`, `Уровень ${level.level}`, `${level.level}-деңгээл`);
   const streak = Math.min(completed.length, 1); // заглушка, пока «дни подряд» не приходят с бэкенда
 
-  // Достижения:
-  const questTitle = (id: number) => quests.find((quest) => quest.id === id)?.title ?? "";
-  const badges: { id: string; icon: IconName; name: string; how: string; progress: number; goal: number }[] = [
-    { id: "sprout", icon: "plant", name: t("First Sprout", "Первый росток", "Биринчи өсүмдүк"), how: t("Complete any quest.", "Выполните любое задание.", "Каалаган тапшырманы аткарыңыз."), progress: Math.min(1, completed.length), goal: 1 },
-    { id: "steps", icon: "walk", name: t("Green Steps", "Зелёные шаги", "Жашыл кадамдар"), how: t(`Complete the quest “${questTitle(2)}”.`, `Выполните задание «${questTitle(2)}».`, `«${questTitle(2)}» тапшырмасын аткарыңыз.`), progress: completed.includes(2) ? 1 : 0, goal: 1 },
-    { id: "plastic", icon: "bag", name: t("Plastic Free", "Без пластика", "Пластиксиз"), how: t(`Complete the quest “${questTitle(1)}”.`, `Выполните задание «${questTitle(1)}».`, `«${questTitle(1)}» тапшырмасын аткарыңыз.`), progress: completed.includes(1) ? 1 : 0, goal: 1 },
-    { id: "hero", icon: "spark", name: t("Quest Hero", "Герой заданий", "Тапшырма баатыры"), how: t("Complete 3 quests.", "Выполните 3 задания.", "3 тапшырма аткарыңыз."), progress: Math.min(3, completed.length), goal: 3 },
-  ];
+  // Достижения (список и условия в badges.ts)
+  const badges = getBadges(completed, quests, t);
   const selectedBadge = badges.find((badge) => badge.id === badgeId);
   const earnedBadges = badges.filter((badge) => badge.progress >= badge.goal).length;
   return (
     <main className="main-screen profile-screen page-enter">
-      <header className="profile-top"><Logo compact onClick={onHome} /><div className="header-actions"><LanguageSwitcher /><button className="circle-button" aria-label={t("Settings", "Настройки", "Жөндөөлөр")}><Icon name="settings" size={20} /></button></div></header>
+      <header className="profile-top"><Logo compact onClick={onHome} /><div className="header-actions"><LanguageSwitcher /><button className="circle-button" onClick={onSettings} aria-label={t("Settings", "Настройки", "Жөндөөлөр")}><Icon name="settings" size={20} /></button></div></header>
       <section className="profile-identity"><Avatar name={name} large /><h1>{name}</h1><p>{level.name} · {levelLabel}</p><span><Icon name="leaf" size={14} /> {t("Bishkek, Kyrgyzstan", "Бишкек, Кыргызстан", "Бишкек, Кыргызстан")}</span></section>
       <section className="journey-card">
         <div className="journey-head"><div><span>{t("YOUR ECO JOURNEY", "ВАШ ЭКО-ПУТЬ", "СИЗДИН ЭКО-ЖОЛ")}</span><h2>{levelLabel}</h2></div><div><b>{points.toLocaleString()}</b><small>{t("Eco Points", "Эко-баллы", "Эко-упайлар")}</small></div></div>
@@ -64,15 +60,16 @@ export function Profile({
       {coupons.length ? (
         <div className="coupon-list">
           {/* Нажатие на купон открывает окно с QR-кодом */}
-          {coupons.map((coupon) => <div className="coupon" key={coupon.code} role="button" tabIndex={0} style={{ cursor: "pointer" }} onClick={() => onCouponOpen(coupon)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onCouponOpen(coupon); }}><span><Icon name={coupon.icon} /></span><div><b>{coupon.discount} · {coupon.partner}</b><small>{t("Code", "Код", "Код")}: {coupon.code}</small></div><Icon name="ticket" /></div>)}
+          {coupons.map((coupon) => <CouponCard key={coupon.code} coupon={coupon} onOpen={() => onCouponOpen(coupon)} />)}
         </div>
       ) : (
         <div className="empty-coupons"><span><Icon name="ticket" /></span><div><b>{t("No coupons yet", "Купонов пока нет", "Азырынча купон жок")}</b><p>{t("Redeem a local reward in the Eco Shop.", "Обменяйте баллы на награду в Эко-магазине.", "Эко-дүкөндө упайларды сыйлыкка алмаштырыңыз.")}</p></div></div>
       )}
+      {children}
       <section className="settings-list">
         <button onClick={() => setHistoryOpen(!historyOpen)}><span><Icon name="check" /></span><div><b>{t("Quest history", "История заданий", "Тапшырмалар тарыхы")}</b><small>{t(`${completed.length} recent activities`, `Недавних действий: ${completed.length}`, `Акыркы аракеттер: ${completed.length}`)}</small></div><Icon name="chevron" /></button>
         {historyOpen && <div className="history-panel">{completed.length ? completed.map((id) => <p key={id}><Icon name="check" size={15} /> {quests.find((q) => q.id === id)?.title}<span>{t("Completed", "Выполнено", "Аткарылды")}</span></p>) : <p>{t("No completed quests yet.", "Выполненных заданий пока нет.", "Азырынча аткарылган тапшырма жок.")}</p>}</div>}
-        <button><span><Icon name="settings" /></span><div><b>{t("Settings", "Настройки", "Жөндөөлөр")}</b><small>{t("Notifications, privacy & help", "Уведомления, приватность и помощь", "Билдирүүлөр, купуялык жана жардам")}</small></div><Icon name="chevron" /></button>
+        <button onClick={onSettings}><span><Icon name="settings" /></span><div><b>{t("Settings", "Настройки", "Жөндөөлөр")}</b><small>{t("Language, notifications & support", "Язык, уведомления и поддержка", "Тил, билдирүүлөр жана колдоо")}</small></div><Icon name="chevron" /></button>
         <button className="logout" onClick={onLogout}><span><Icon name="logout" /></span><div><b>{t("Log out", "Выйти", "Чыгуу")}</b><small>{t("See you on your next eco quest", "До встречи в следующем эко-задании", "Кийинки эко-тапшырмада көрүшкөнчө")}</small></div><Icon name="chevron" /></button>
       </section>
     </main>

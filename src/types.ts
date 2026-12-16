@@ -47,4 +47,4 @@ export type Reward = {
   tone: string;
 };
 
-export type Coupon = Reward & { code: string };
+export type Coupon = Reward & { code: string; expires: number; used?: boolean };
