@@ -34,6 +34,9 @@ export function EcoQuestApp() {
   const [screen, setScreen] = useState<Screen>("home");
   const [tab, setTab] = useState<QuestTab>("quests");
   const [name, setName] = useState("");
+  // Идентификатор аккаунта = email. По нему храним статус партнёра и записи на мероприятия:
+  // имя не подходит, у двух разных людей оно может совпадать.
+  const [accountId, setAccountId] = useState("");
   const [points, setPoints] = useState(0);
   const [completed, setCompleted] = useState<number[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
@@ -79,6 +82,16 @@ export function EcoQuestApp() {
   // Регистрация:
   async function register(newName: string, email: string, password: string) {
     const { user } = await api.register(newName, email, password);
+    const id = email.trim().toLowerCase();
+    // Новый аккаунт начинается с нуля: убираем всё, что осталось от прошлого аккаунта с этим email
+    setPartners((all) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== id)));
+    setEvents((list) => list.map((e) => ({
+      ...e,
+      joined: e.joined.filter((person) => person !== id),
+      attended: e.attended.filter((person) => person !== id),
+      registered: e.joined.includes(id) ? Math.max(0, e.registered - 1) : e.registered,
+    })));
+    setAccountId(id);
     setName(user.name);
     setPoints(user.points);
     setCompleted([]);
@@ -92,6 +105,7 @@ export function EcoQuestApp() {
   async function login(email: string, password: string) {
     const { user } = await api.login(email, password);
     const me = await api.getMe();
+    setAccountId(email.trim().toLowerCase());
     setName(user.name);
     setPoints(me.points);
     setCompleted(me.completedQuests);
@@ -110,6 +124,7 @@ export function EcoQuestApp() {
   function logout() {
     api.logout();
     setName("");
+    setAccountId("");
     setPoints(0);
     setCompleted([]);
     setCoupons([]);
@@ -155,7 +170,7 @@ export function EcoQuestApp() {
     try {
       const result = await api.confirmEvent(id, bonus);
       setPoints(result.points);
-      setEvents((list) => list.map((e) => (e.id === id ? { ...e, attended: [...e.attended, name] } : e)));
+      setEvents((list) => list.map((e) => (e.id === id ? { ...e, attended: [...e.attended, accountId] } : e)));
       notify(
         t("Participation confirmed!", "Участие подтверждено!", "Катышуу тастыкталды!"),
         t(`You earned ${bonus} Eco Points for taking part. Thank you for making Bishkek greener!`, `Вы заработали ${bonus} эко-баллов за участие. Спасибо, что делаете Бишкек зеленее!`, `Катышканыңыз үчүн ${bonus} эко-упай алдыңыз. Бишкекти жашыл кылганыңыз үчүн рахмат!`),
@@ -201,7 +216,7 @@ export function EcoQuestApp() {
   const openCoupon = profileCoupons.find((coupon) => coupon.code === couponCode);
   // Уровень (сумма наград за выполненные задания)
   const earned = quests.filter((quest) => completed.includes(quest.id)).reduce((sum, quest) => sum + quest.reward, 0)
-    + events.filter((e) => e.attended.includes(name)).reduce((sum, e) => sum + e.bonus, 0);
+    + events.filter((e) => e.attended.includes(accountId)).reduce((sum, e) => sum + e.bonus, 0);
   const level = getLevelInfo(earned, language);
 
   // Внутри приложения: один из трёх экранов + нижнее меню
@@ -209,15 +224,15 @@ export function EcoQuestApp() {
     <div className="app-shell app-active">
       <div className="app-scroll" ref={scrollRef}>
         {screen === "home" && <Dashboard name={name} points={points} level={level} completed={completed} dailyQuest={quests[0]} onQuests={goToQuests} onProfile={() => setScreen("profile")}>
-          <Events user={name} events={events} partner={partners[name]}
-            onPartner={(p) => setPartners((all) => ({ ...all, [name]: p }))}
+          <Events user={accountId} events={events} partner={partners[accountId]}
+            onPartner={(p) => setPartners((all) => ({ ...all, [accountId]: p }))}
             onCreate={(created) => setEvents((list) => [...list, created])}
-            onJoin={(id) => setEvents((list) => list.map((e) => (e.id === id && !e.joined.includes(name) && e.registered < e.capacity ? { ...e, joined: [...e.joined, name], registered: e.registered + 1 } : e)))}
-            onLeave={(id) => setEvents((list) => list.map((e) => (e.id === id && e.joined.includes(name) && !e.attended.includes(name) ? { ...e, joined: e.joined.filter((person) => person !== name), registered: Math.max(0, e.registered - 1) } : e)))}
+            onJoin={(id) => setEvents((list) => list.map((e) => (e.id === id && !e.joined.includes(accountId) && e.registered < e.capacity ? { ...e, joined: [...e.joined, accountId], registered: e.registered + 1 } : e)))}
+            onLeave={(id) => setEvents((list) => list.map((e) => (e.id === id && e.joined.includes(accountId) && !e.attended.includes(accountId) ? { ...e, joined: e.joined.filter((person) => person !== accountId), registered: Math.max(0, e.registered - 1) } : e)))}
             onAttend={(e) => attend(e.id, e.bonus)} onNotice={(title, message) => notify(title, message)} />
         </Dashboard>}
         {screen === "quests" && <QuestsShop tab={tab} setTab={setTab} completed={completed} points={points} quests={quests} rewards={rewards} onQuest={setSelectedQuest} onRedeem={redeem} />}
-        {screen === "profile" && <Profile name={name} points={points} level={level} onHome={() => setScreen("home")} completed={completed} coupons={profileCoupons} quests={quests} onLogout={logout} onCouponOpen={(coupon) => setCouponCode(coupon.code)} onSettings={() => setSettingsOpen(true)}><Certificates user={name} events={events} /></Profile>}
+        {screen === "profile" && <Profile name={name} points={points} level={level} onHome={() => setScreen("home")} completed={completed} coupons={profileCoupons} quests={quests} onLogout={logout} onCouponOpen={(coupon) => setCouponCode(coupon.code)} onSettings={() => setSettingsOpen(true)}><Certificates user={accountId} name={name} events={events} /></Profile>}
       </div>
       <BottomNav screen={screen} onChange={setScreen} />
       {selectedQuest && <QuestModal quest={selectedQuest} done={completed.includes(selectedQuest.id)} onClose={() => setSelectedQuest(null)} onComplete={() => completeQuest(selectedQuest)} />}

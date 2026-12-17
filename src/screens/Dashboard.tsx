@@ -11,13 +11,19 @@ import type { Quest } from "../types";
 export function Dashboard({ children, name, points, level, completed, dailyQuest, onQuests, onProfile }: { children?: import("react").ReactNode; name: string; points: number; level: LevelInfo; completed: number[]; dailyQuest: Quest; onQuests: () => void; onProfile: () => void }) {
   const { t } = useI18n();
   const firstName = name.split(" ")[0];
+  // Приветствие зависит от времени на устройстве: утро, день, вечер или ночь
+  const hour = new Date().getHours();
+  const greeting = hour >= 5 && hour < 12 ? t("GOOD MORNING", "ДОБРОЕ УТРО", "КУТМАН ТАҢ")
+    : hour >= 12 && hour < 18 ? t("GOOD AFTERNOON", "ДОБРЫЙ ДЕНЬ", "КУТМАН КҮН")
+    : hour >= 18 && hour < 23 ? t("GOOD EVENING", "ДОБРЫЙ ВЕЧЕР", "КУТМАН КЕЧ")
+    : t("GOOD NIGHT", "ДОБРОЙ НОЧИ", "КУТМАН ТҮН");
   const dailyDone = completed.includes(1);
   const levelLabel = t(`Level ${level.level}`, `Уровень ${level.level}`, `${level.level}-деңгээл`);
   const streak = Math.min(completed.length, 1); // заглушка, пока «дни подряд» не приходят с бэкенда
   return (
     <main className="main-screen dashboard page-enter">
       <header className="screen-header">
-        <div><p>{t("GOOD MORNING", "ДОБРОЕ УТРО", "КУТМАН ТАҢ")}</p><h1>{t("Hello", "Привет", "Салам")}, {firstName}!</h1></div>
+        <div><p>{greeting}</p><h1>{t("Hello", "Привет", "Салам")}, {firstName}!</h1></div>
         <div className="header-actions"><LanguageSwitcher /><button className="avatar-button" onClick={onProfile} aria-label={t("Open profile", "Открыть профиль", "Профилди ачуу")}><Avatar name={name} /></button></div>
       </header>
       <section className="balance-card">

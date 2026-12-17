@@ -237,7 +237,8 @@ export function Events({ user, events, partner, onPartner, onCreate, onJoin, onL
   );
 }
 
-export function Certificates({ user, events }: { user: string; events: EcoEvent[] }) {
+// user = идентификатор аккаунта (email), name = имя для сертификата
+export function Certificates({ user, name, events }: { user: string; name: string; events: EcoEvent[] }) {
   const { t } = useI18n();
   const mine = events.filter((e) => e.attended.includes(user));
   return (
@@ -250,10 +251,10 @@ export function Certificates({ user, events }: { user: string; events: EcoEvent[
           return (
             <article key={e.id} className={`${panel} grid justify-items-center gap-1.5 p-4 text-center`}>
               <span className={labelStyle}>{t("Certificate of participation", "Сертификат участника", "Катышуучунун сертификаты")}</span>
-              <p className="mt-1 text-xl font-extrabold">{user}</p>
+              <p className="mt-1 text-xl font-extrabold">{name}</p>
               <p className="text-sm text-[var(--ink-soft)]">{t(...e.title)} · {new Date(e.starts).toLocaleDateString("ru-RU")}</p>
               <p className="text-sm text-[var(--ink-soft)]">{t(...e.organizer)}</p>
-              <div className="my-2"><QrCode size={150} value={`${code}\n${user}\n${t(...e.title)}\n${t(...e.organizer)}`} /></div>
+              <div className="my-2"><QrCode size={150} value={`${code}\n${name}\n${t(...e.title)}\n${t(...e.organizer)}`} /></div>
               <code className="rounded-lg bg-[var(--pale)] px-3 py-2 text-sm font-bold tracking-wide">{code}</code>
             </article>
           );
