@@ -2,6 +2,7 @@
 // и окно «Ваш купон» (CouponSheet). Заменяет старый CouponModal.
 
 import { useState } from "react";
+import { USE_MOCKS } from "../api/client";
 import { useI18n } from "../i18n/I18nContext";
 import type { Coupon } from "../types";
 import { Icon } from "./Icon";
@@ -62,14 +63,16 @@ export function CouponSheet({ coupon, onClose, onUse }: { coupon: Coupon; onClos
       {active ? (
         <div className="grid justify-items-center gap-3 rounded-[20px] border border-[var(--line)] bg-white p-4 text-center">
           <QrCode value={coupon.code} size={190} />
-          <code className="break-all rounded-lg bg-[var(--pale)] px-3 py-2 text-sm font-bold tracking-wide">{coupon.code}</code>
+          {USE_MOCKS && <code className="break-all rounded-lg bg-[var(--pale)] px-3 py-2 text-sm font-bold tracking-wide">{coupon.code}</code>}
           <p className="text-sm text-[var(--ink-soft)]">{t("Show this QR code at checkout to claim your discount.", "Покажите QR-код на кассе, чтобы воспользоваться скидкой.", "Арзандатууну алуу үчүн QR кодду кассада көрсөтүңүз.")}</p>
         </div>
       ) : (
         <p className="rounded-xl bg-[var(--pale)] p-4 text-sm">{t("This coupon is no longer available for redemption.", "Этот купон больше нельзя использовать.", "Бул купонду мындан ары колдонууга болбойт.")}</p>
       )}
-      <p className="mt-3 text-sm text-[var(--ink-soft)]">{t("Demo coupon · No live verification by stores.", "Демо-купон · Магазины не проверяют его в реальной кассе.", "Демо купон · Дүкөндөрдүн кассасы аны текшербейт.")}</p>
-      {active && (
+      <p className="mt-3 text-sm text-[var(--ink-soft)]">{USE_MOCKS
+        ? t("Demo coupon · No live verification by stores.", "Демо-купон · Магазины не проверяют его в реальной кассе.", "Демо купон · Дүкөндөрдүн кассасы аны текшербейт.")
+        : t("The partner scans this QR code once. If it is not used within 24 hours, the points are returned.", "Партнёр сканирует этот QR-код один раз. Если не использовать его за 24 часа, баллы вернутся.", "Өнөктөш бул QR кодду бир жолу сканерлейт. 24 саатта колдонулбаса, упай кайтарылат.")}</p>
+      {active && USE_MOCKS && (
         <>
           <button className="secondary-button !text-sm" aria-expanded={cashier} onClick={() => setCashier(!cashier)}>{t("Test checkout", "Проверка на демо-кассе", "Демо кассада текшерүү")}</button>
           {cashier && (

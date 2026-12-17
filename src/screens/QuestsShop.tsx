@@ -6,8 +6,9 @@ import { useI18n } from "../i18n/I18nContext";
 import type { Quest, QuestTab, Reward } from "../types";
 
 export function QuestsShop({
-  tab, setTab, completed, points, quests, rewards, onQuest, onRedeem,
+  tab, setTab, completed, pending = [], points, quests, rewards, onQuest, onRedeem,
 }: {
+  pending?: number[];
   tab: QuestTab; setTab: (tab: QuestTab) => void; completed: number[]; points: number;
   quests: Quest[]; rewards: Reward[];
   onQuest: (quest: Quest) => void; onRedeem: (reward: Reward) => void;
@@ -23,14 +24,15 @@ export function QuestsShop({
       {tab === "quests" ? (
         <>
           <section className="quest-banner"><div><span>{t("WEEKLY GOAL", "ЦЕЛЬ НА НЕДЕЛЮ", "АПТАЛЫК МАКСАТ")}</span><h2>{t("Complete 3 quests", "Выполните 3 задания", "3 тапшырма аткарыңыз")}</h2><p><b>{Math.min(3, completed.length)} / 3</b> {t("completed", "выполнено", "аткарылды")}</p><div className="banner-progress"><i style={{ width: `${Math.min(100, completed.length / 3 * 100)}%` }} /></div></div><div className="banner-medal"><Icon name="spark" size={28} /><small>+150</small></div></section>
-          <div className="list-heading"><h2>{t("Available quests", "Доступные задания", "Жеткиликтүү тапшырмалар")}</h2><span>{t(`${quests.length - completed.length} left`, `Осталось: ${quests.length - completed.length}`, `Калды: ${quests.length - completed.length}`)}</span></div>
+          <div className="list-heading"><h2>{t("Available quests", "Доступные задания", "Жеткиликтүү тапшырмалар")}</h2><span>{t(`${Math.max(0, quests.length - completed.length)} left`, `Осталось: ${Math.max(0, quests.length - completed.length)}`, `Калды: ${Math.max(0, quests.length - completed.length)}`)}</span></div>
           <div className="quest-list">
             {quests.map((quest) => {
               const done = completed.includes(quest.id);
+              const waiting = !done && pending.includes(quest.id);
               return (
                 <article className={`quest-card ${done ? "completed" : ""}`} key={quest.id}>
                   <div className={`quest-art ${quest.tone}`}><Icon name={done ? "check" : quest.icon} size={26} /></div>
-                  <div className="quest-copy"><div><span>{done ? t("COMPLETED", "ВЫПОЛНЕНО", "АТКАРЫЛДЫ") : t("ECO QUEST", "ЭКО-ЗАДАНИЕ", "ЭКО-ТАПШЫРМА")}</span><b>+{quest.reward}</b></div><h3>{quest.title}</h3><p>{quest.description}</p><button onClick={() => onQuest(quest)}>{done ? t("View details", "Подробнее", "Толугураак") : t("Start Quest", "Начать", "Баштоо")} <Icon name={done ? "check" : "arrow"} size={15} /></button></div>
+                  <div className="quest-copy"><div><span>{done ? t("COMPLETED", "ВЫПОЛНЕНО", "АТКАРЫЛДЫ") : waiting ? t("UNDER REVIEW", "НА ПРОВЕРКЕ", "ТЕКШЕРҮҮДӨ") : t("ECO QUEST", "ЭКО-ЗАДАНИЕ", "ЭКО-ТАПШЫРМА")}</span><b>+{quest.reward}</b></div><h3>{quest.title}</h3><p>{quest.description}</p><button onClick={() => onQuest(quest)}>{done || waiting ? t("View details", "Подробнее", "Толугураак") : t("Start Quest", "Начать", "Баштоо")} <Icon name={done ? "check" : "arrow"} size={15} /></button></div>
                 </article>
               );
             })}
