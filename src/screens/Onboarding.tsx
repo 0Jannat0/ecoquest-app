@@ -1,3 +1,4 @@
+
 // Экран 1: приветствие + два экрана «Как это работает» (мини-инструкция для новичков).
 
 import { useState } from "react";
@@ -12,12 +13,14 @@ export function Onboarding({ onNext }: { onNext: () => void }) {
 
   const how = [
     {
-      icon: "leaf" as const,
+      image: "/onboarding-quests.png",
+      imageAlt: t("People completing eco quests", "Выполнение экологических заданий", "Эко-тапшырмаларды аткаруу"),
       title: t("Do small eco quests", "Выполняйте задания", "Эко-тапшырмаларды аткарыңыз"),
       text: t("Pick a quest: skip a plastic bag, walk instead of driving, plant something. Mark it done and get Eco Points.", "Выберите задание: откажитесь от пакета, пройдитесь пешком, посадите растение. Отметьте выполнение и получите эко-баллы.", "Тапшырма тандаңыз: желим баштыктан баш тартыңыз, жөө басыңыз, өсүмдүк отургузуңуз. Аткарылганын белгилеп, эко-упай алыңыз."),
     },
     {
-      icon: "gift" as const,
+      image: "/onboarding-rewards.png",
+      imageAlt: t("Eco rewards", "Экологические награды", "Эко-сыйлыктар"),
       title: t("Get real rewards", "Получайте награды", "Сыйлыктарды алыңыз"),
       text: t("Exchange Eco Points for discounts from local partners and show the coupon QR code in the shop.", "Обменивайте эко-баллы на скидки местных партнёров и показывайте QR-код купона в магазине.", "Эко-упайларды жергиликтүү өнөктөштөрдүн арзандатууларына алмаштырып, дүкөндө купондун QR-кодун көрсөтүңүз."),
     },
@@ -25,7 +28,7 @@ export function Onboarding({ onNext }: { onNext: () => void }) {
 
   function next() {
     if (step < 2) setStep(step + 1);
-    else onNext(); // последний шаг: переходим к регистрации
+    else onNext();
   }
 
   const pager = <div className="pager">{[0, 1, 2].map((i) => <i key={i} className={i === step ? "active" : ""} />)}</div>;
@@ -41,7 +44,9 @@ export function Onboarding({ onNext }: { onNext: () => void }) {
           <Logo />
           <LanguageSwitcher />
         </div>
-        <div className="hero-image how-card"><span><Icon name={slide.icon} size={46} /></span></div>
+        <div className="hero-image how-card">
+          <img src={slide.image} alt={slide.imageAlt} />
+        </div>
         <div className="onboarding-copy">
           <p className="eyebrow">{t("How it works", "Как это работает", "Бул кантип иштейт")} · {step}/2</p>
           <h1>{slide.title}</h1>
