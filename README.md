@@ -1,11 +1,7 @@
 # EcoQuest
 
---
-NEW REPO: https://github.com/ISKHACK/EcoQuest.git
---
-
-
 Google Drive link: https://drive.google.com/file/d/1u3rtYumWYYzzI9Bw5Vh4fXqELu45OOFR/view?usp=drivesdk
+
 
 - `frontend/` — веб-приложение (React, TypeScript, Vite)
 - `backend/` — сервер (API на http://localhost:8080)
